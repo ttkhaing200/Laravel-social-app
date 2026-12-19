@@ -1,0 +1,33 @@
+@import "bootstrap/dist/css/bootstrap.min.css";
+@import "bootstrap-icons/font/bootstrap-icons";
+.avatar{
+    width: 40px ;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #1877f2;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+.comment-box{
+    background-color: #f0f2f5;
+    border-radius: 12px;
+
+}
+.post-body{
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+.post-image{
+    max-height: 500px;
+    width: 100;
+    object-fit: cover;
+    border-radius:8px;
+}
+.post-card{
+    border-radius: 8px;
+    border: none;
+}
