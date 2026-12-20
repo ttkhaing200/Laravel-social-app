@@ -22,6 +22,7 @@ Route::delete('/posts/{post}/destroy', [PostController::class, 'destroy'])->name
 Route::put('/posts/{post}/update', [postController::class,'update'])->name('posts.update');
 Route::get('/posts/{post}/share', [ShareController::class, 'shareForm'])->name('posts.share.form');
     Route::post('/posts/{post}/share', [ShareController::class, 'share'])->name('posts.share');
+    Route::delete('/shares/{share}', [ShareController::class, 'destroy'])->name('shares.destroy');
 Route::post('posts/{post}/like', [LikeController::class,'islike'])->name('posts.like');
 
 

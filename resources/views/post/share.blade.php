@@ -15,10 +15,7 @@
 
                     @auth
                         <div class="d-flex align-items-start gap-3 mb-3">
-                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center flex-shrink-0"
-                                style="width: 36px; height: 36px; font-weight: bold;">
-                                {{ strtoupper(substr(Auth::user()->name ?? 'A', 0, 1)) }}
-                            </div>
+                            <x-avatar :user="Auth::user()" :size="36" />
 
                             <div class="w-100">
                                 <div class="fw-semibold small mb-2">
@@ -32,7 +29,10 @@
 
                     <!-- မူရင်း Post Preview Box -->
                     <div class="border rounded p-3 mb-4 ms-5 bg-light">
-                        <div class="fw-semibold small">{{ $post->user->name ?? 'User' }}</div>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <x-avatar :user="$post->user" :size="28" />
+                            <div class="fw-semibold small">{{ $post->user->name ?? 'User' }}</div>
+                        </div>
                         <p class="mt-2 mb-2 small">{{ $post->body }}</p>
 
                         @if (!empty($post->image))

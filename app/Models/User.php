@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password','avatar'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -29,6 +29,15 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    public function getInitialAttribute(): string
+{
+    $name = trim($this->name ?? '');
+    if ($name === '') {
+        return '?';
+    }
+
+    return mb_strtoupper(mb_substr($name, 0, 1, 'UTF-8'), 'UTF-8');
+}
     public function posts(){
         return $this->hasMany(Post::class);
     }

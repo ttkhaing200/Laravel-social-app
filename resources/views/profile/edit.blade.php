@@ -1,60 +1,63 @@
-{{-- <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('Profile') }}
-        </h2>
-    </x-slot>
-
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <div class="p-4 sm:p-8 bg-white dark:bg-gray-800 shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-profile-information-form')
-                </div>
-            </div>
-
-            <div class="p-4 sm:p-8 bg-white dark:bg-gray-800 shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-password-form')
-                </div>
-            </div>
-
-            <div class="p-4 sm:p-8 bg-white dark:bg-gray-800 shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.delete-user-form')
-                </div>
-            </div>
-        </div>
-    </div>
-</x-app-layout> --}}
 @extends('layouts.app')
 @section('title', 'Edit Profile')
+
 @section('content')
-    <div class="container mt-4">
+    <div class="container mt-4" style="max-width: 720px;">
+
+
         <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white fw-bold">Edit Profile</div>
-            <div class="card-body">
-                @if (session('status') === 'profile-updated')
-                    <div class="alert alert-success">Profile updated.</div>
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-4">Edit Profile</h5>
+
+                @if (session('status'))
+                    <div class="alert alert-success">
+                        {{ session('status') === 'profile-updated' ? 'Profile updated successfully.' : session('status') }}
+                    </div>
                 @endif
 
-                <form method="POST" action="{{ route('profile.update') }}">
+                <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data">
                     @csrf
                     @method('PATCH')
 
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div id="avatarPreviewWrap">
+                            <x-avatar :user="$user" :size="80" />
+                        </div>
+
+                        <div class="flex-grow-1">
+                            <label for="avatar" class="form-label fw-medium mb-1">Profile Photo</label>
+                            <input id="avatar" name="avatar" type="file"
+                                accept="image/jpg,image/jpeg,image/png,image/webp"
+                                class="form-control form-control-sm @error('avatar') is-invalid @enderror">
+                            @error('avatar')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+
+                            @if ($user->avatar)
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" name="remove_avatar" value="1"
+                                        id="removeAvatar">
+                                    <label class="form-check-label text-danger small" for="removeAvatar">
+                                        Remove current photo
+                                    </label>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+
                     <div class="mb-3">
-                        <label for="name" class="form-label">Name</label>
-                        <input type="text" id="name" name="name" value="{{ old('name', $user->name) }}"
-                            class="form-control @error('name') is-invalid @enderror" required>
+                        <label for="name" class="form-label fw-medium">Name</label>
+                        <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}" required
+                            class="form-control @error('name') is-invalid @enderror">
                         @error('name')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
-                    <div class="mb-3">
-                        <label for="email" class="form-label">Email</label>
-                        <input type="email" id="email" name="email" value="{{ old('email', $user->email) }}"
-                            class="form-control @error('email') is-invalid @enderror" required>
+                    <div class="mb-4">
+                        <label for="email" class="form-label fw-medium">Email</label>
+                        <input id="email" name="email" type="email" value="{{ old('email', $user->email) }}"
+                            required class="form-control @error('email') is-invalid @enderror">
                         @error('email')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -68,4 +71,16 @@
             </div>
         </div>
     </div>
+
+    <script>
+        document.getElementById('avatar')?.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const wrap = document.getElementById('avatarPreviewWrap');
+            const url = URL.createObjectURL(file);
+            wrap.innerHTML =
+                `<img src="${url}" alt="Preview" class="rounded-circle border" style="width: 80px; height: 80px; object-fit: cover;">`;
+        });
+    </script>
 @endsection

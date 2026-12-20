@@ -8,9 +8,7 @@
                 @csrf
 
                 <div class="d-flex gap-2 mb-3">
-                    <div class="avatar">
-                        {{ strtoupper(substr(Auth::user()->name ?? 'A', 0, 1)) }}
-                    </div>
+                    <x-avatar :user="Auth::user()" :size="40" />
 
                     <textarea class="form-control" name="body" rows="3" placeholder="What's on your mind?"></textarea>
                 </div>

@@ -14,9 +14,30 @@
 
                 <div class="card mt-3">
                     <div class="card-body position-relative">
+                        @if (auth()->id() === $item->user_id)
+                            <div class="dropdown position-absolute top-0 end-0 mt-2 me-2">
+                                <button class="btn btn-sm text-muted" type="button" data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+                                    <i class="bi bi-three-dots-vertical"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <form action="{{ route('shares.destroy', $item->id) }}" method="POST"
+                                            onsubmit="return confirm('ဒီ Share post ကို ဖျက်မှာ သေချာပါသလား?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="dropdown-item text-danger">
+                                                <i class="bi bi-trash me-2"></i>Delete Share
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        @endif
+
                         {{-- Share လုပ်သူ Header --}}
                         <div class="d-flex gap-2 align-items-center">
-                            <div class="avatar">{{ strtoupper(substr($item->user->name ?? 'U', 0, 1)) }}</div>
+                            <x-avatar :user="$item->user" :size="40" />
                             <div class="d-flex flex-column">
                                 <span>
                                     <strong>{{ $item->user->name ?? 'User' }}</strong>
@@ -26,17 +47,14 @@
                             </div>
                         </div>
 
-                        {{-- Share caption --}}
                         @if ($item->body)
                             <p class="mt-2 mb-2">{{ $item->body }}</p>
                         @endif
 
-                        {{-- မူလ Post Box --}}
                         @if ($originalPost)
                             <div class="border rounded-3 p-3 mt-2 mb-2 bg-light">
                                 <div class="d-flex gap-2 align-items-center mb-2">
-                                    <div class="avatar">{{ strtoupper(substr($originalPost->user->name ?? 'U', 0, 1)) }}
-                                    </div>
+                                    <x-avatar :user="$originalPost->user" :size="32" />
                                     <div class="d-flex flex-column">
                                         <strong class="small">{{ $originalPost->user->name ?? 'User' }}</strong>
                                         <small class="text-muted" style="font-size: 11px;">
@@ -59,7 +77,6 @@
                                 @endif
                             </div>
 
-                            {{-- Like & Comment Count --}}
                             <div class="d-flex justify-content-between text-muted small mt-2">
                                 <div class="d-flex gap-2 align-items-center">
                                     <i class="bi bi-hand-thumbs-up"></i>
@@ -73,7 +90,6 @@
 
                             <hr class="my-2">
 
-                            {{-- Like / Comment / Share Buttons --}}
                             <div class="d-flex justify-content-between">
                                 <form action="{{ route('posts.like', $originalPost) }}" method="POST">
                                     @csrf
@@ -95,39 +111,17 @@
                                 </a>
                             </div>
 
-                            {{-- Comments Section --}}
+                            {{-- Comments Section (List အရင် -> Form အောက်ဆုံး) --}}
                             <div id="{{ $collapseId }}"
                                 class="collapse {{ optional($originalPost->comments)->count() ? 'show' : '' }}">
-                                <form action="{{ route('comments.store', $originalPost->id) }}" method="POST"
-                                    class="d-flex gap-2 mt-3">
-                                    @csrf
-                                    <input type="text" name="comment" class="form-control form-control-sm rounded-pill"
-                                        placeholder="Write a Comment ...">
-                                    <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Send</button>
-                                </form>
-
                                 @foreach ($originalPost->comments ?? [] as $c)
-                                    @php
-                                        $commentUserName = $c->user->name ?? 'User';
-                                        $commentAvatar = $c->user->avatar ?? null;
-                                    @endphp
-
                                     <div class="d-flex justify-content-between align-items-start mt-2">
                                         <div class="d-flex align-items-start gap-2 flex-grow-1">
-                                            @if (!empty($commentAvatar))
-                                                <img src="{{ asset('/upload/' . $commentAvatar) }}"
-                                                    alt="{{ $commentUserName }}" class="rounded-circle flex-shrink-0"
-                                                    style="width: 28px; height: 28px; object-fit: cover;">
-                                            @else
-                                                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center flex-shrink-0 fw-semibold"
-                                                    style="width: 28px; height: 28px; font-size: 12px;">
-                                                    {{ strtoupper(mb_substr($commentUserName, 0, 1)) }}
-                                                </div>
-                                            @endif
+                                            <x-avatar :user="$c->user" :size="28" />
 
                                             <div class="p-2 bg-light rounded small flex-grow-1">
                                                 <div class="d-flex align-items-center">
-                                                    <span class="fw-bold">{{ $commentUserName }}</span>
+                                                    <span class="fw-bold">{{ $c->user->name ?? 'User' }}</span>
                                                     <span class="text-muted ms-2" style="font-size: 11px;">
                                                         {{ optional($c->created_at)->diffForHumans() }}
                                                     </span>
@@ -148,6 +142,14 @@
                                         @endif
                                     </div>
                                 @endforeach
+
+                                <form action="{{ route('comments.store', $originalPost->id) }}" method="POST"
+                                    class="d-flex gap-2 mt-3">
+                                    @csrf
+                                    <input type="text" name="comment" class="form-control form-control-sm rounded-pill"
+                                        placeholder="Write a Comment ...">
+                                    <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Send</button>
+                                </form>
                             </div>
                         @else
                             <div class="border rounded-3 p-3 mt-2 bg-light text-muted small">
@@ -191,7 +193,7 @@
                         @endif
 
                         <div class="d-flex gap-2 align-items-center">
-                            <div class="avatar">{{ strtoupper(substr($p->user->name ?? 'U', 0, 1)) }}</div>
+                            <x-avatar :user="$p->user" :size="40" />
                             <div class="d-flex flex-column">
                                 <strong>{{ $p->user->name ?? 'User' }}</strong>
                                 <small class="text-muted">{{ optional($p->created_at)->diffForHumans() }}</small>
@@ -244,38 +246,17 @@
                             </a>
                         </div>
 
+                        {{-- Comments Section (List အရင် -> Form အောက်ဆုံး) --}}
                         <div id="{{ $collapseId }}"
                             class="collapse {{ optional($p->comments)->count() ? 'show' : '' }}">
-                            <form action="{{ route('comments.store', $p->id) }}" method="POST"
-                                class="d-flex gap-2 mt-3">
-                                @csrf
-                                <input type="text" name="comment" class="form-control form-control-sm rounded-pill"
-                                    placeholder="Write a Comment ...">
-                                <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Send</button>
-                            </form>
-
                             @foreach ($p->comments ?? [] as $c)
-                                @php
-                                    $commentUserName = $c->user->name ?? 'User';
-                                    $commentAvatar = $c->user->avatar ?? null;
-                                @endphp
-
                                 <div class="d-flex justify-content-between align-items-start mt-2">
                                     <div class="d-flex align-items-start gap-2 flex-grow-1">
-                                        @if (!empty($commentAvatar))
-                                            <img src="{{ asset('/upload/' . $commentAvatar) }}"
-                                                alt="{{ $commentUserName }}" class="rounded-circle flex-shrink-0"
-                                                style="width: 28px; height: 28px; object-fit: cover;">
-                                        @else
-                                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center flex-shrink-0 fw-semibold"
-                                                style="width: 28px; height: 28px; font-size: 12px;">
-                                                {{ strtoupper(mb_substr($commentUserName, 0, 1)) }}
-                                            </div>
-                                        @endif
+                                        <x-avatar :user="$c->user" :size="28" />
 
                                         <div class="p-2 bg-light rounded small flex-grow-1">
                                             <div class="d-flex align-items-center">
-                                                <span class="fw-bold">{{ $commentUserName }}</span>
+                                                <span class="fw-bold">{{ $c->user->name ?? 'User' }}</span>
                                                 <span class="text-muted ms-2" style="font-size: 11px;">
                                                     {{ optional($c->created_at)->diffForHumans() }}
                                                 </span>
@@ -295,6 +276,14 @@
                                     @endif
                                 </div>
                             @endforeach
+
+                            <form action="{{ route('comments.store', $p->id) }}" method="POST"
+                                class="d-flex gap-2 mt-3">
+                                @csrf
+                                <input type="text" name="comment" class="form-control form-control-sm rounded-pill"
+                                    placeholder="Write a Comment ...">
+                                <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Send</button>
+                            </form>
                         </div>
                     </div>
                 </div>

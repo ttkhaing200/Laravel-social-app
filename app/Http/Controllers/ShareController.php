@@ -31,4 +31,12 @@ class ShareController extends Controller
 
         return redirect()->route('posts.index')->with('success', '');
     }
+    public function destroy(Share $share)
+{
+    abort_if($share->user_id !== auth()->id(), 403);
+
+    $share->delete();
+
+    return back()->with('success', 'Share post ကို ဖျက်လိုက်ပါပြီ။');
+}
 }
