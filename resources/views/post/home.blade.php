@@ -50,8 +50,12 @@
                                 @endif
 
                                 @if ($originalPost->image)
-                                    <img src="{{ asset('upload/' . $originalPost->image) }}" class="img-fluid rounded mt-1"
-                                        style="max-width: 25rem;" alt="Shared post image">
+                                    <div class="mt-2 rounded-3 d-flex justify-content-center"
+                                        style="background: #f1f3f5; padding: 8px;">
+                                        <img src="{{ asset('upload/' . $originalPost->image) }}" class="rounded-2"
+                                            style="width: 100%; max-width: 460px; max-height: 460px; object-fit: contain; display: block;"
+                                            alt="Shared post image">
+                                    </div>
                                 @endif
                             </div>
 
@@ -103,13 +107,33 @@
                                 </form>
 
                                 @foreach ($originalPost->comments ?? [] as $c)
-                                    <div class="justify-content-between d-flex align-items-start mt-2">
-                                        <div class="p-2 bg-light rounded small flex-grow-1">
-                                            <span class="fw-bold">{{ $c->user->name ?? 'User' }}</span>
-                                            <span class="text-muted ms-2" style="font-size: 11px;">
-                                                {{ optional($c->created_at)->diffForHumans() }}
-                                            </span>
-                                            <div class="mt-1">{{ $c->body }}</div>
+                                    @php
+                                        $commentUserName = $c->user->name ?? 'User';
+                                        $commentAvatar = $c->user->avatar ?? null;
+                                    @endphp
+
+                                    <div class="d-flex justify-content-between align-items-start mt-2">
+                                        <div class="d-flex align-items-start gap-2 flex-grow-1">
+                                            @if (!empty($commentAvatar))
+                                                <img src="{{ asset('/upload/' . $commentAvatar) }}"
+                                                    alt="{{ $commentUserName }}" class="rounded-circle flex-shrink-0"
+                                                    style="width: 28px; height: 28px; object-fit: cover;">
+                                            @else
+                                                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center flex-shrink-0 fw-semibold"
+                                                    style="width: 28px; height: 28px; font-size: 12px;">
+                                                    {{ strtoupper(mb_substr($commentUserName, 0, 1)) }}
+                                                </div>
+                                            @endif
+
+                                            <div class="p-2 bg-light rounded small flex-grow-1">
+                                                <div class="d-flex align-items-center">
+                                                    <span class="fw-bold">{{ $commentUserName }}</span>
+                                                    <span class="text-muted ms-2" style="font-size: 11px;">
+                                                        {{ optional($c->created_at)->diffForHumans() }}
+                                                    </span>
+                                                </div>
+                                                <div class="mt-1">{{ $c->body }}</div>
+                                            </div>
                                         </div>
 
                                         @if (auth()->id() === $originalPost->user_id || auth()->id() === $c->user_id)
@@ -179,9 +203,11 @@
                         @endif
 
                         @if ($p->image)
-                            <div class="mt-2 mb-2">
-                                <img src="{{ asset('upload/' . $p->image) }}" class="rounded img-fluid"
-                                    style="max-width: 25rem;" alt="Post image">
+                            <div class="mt-2 mb-2 rounded-3 d-flex justify-content-center"
+                                style="background: #f1f3f5; padding: 8px;">
+                                <img src="{{ asset('upload/' . $p->image) }}" class="rounded-2"
+                                    style="width: 100%; max-width: 480px; max-height: 480px; object-fit: contain; display: block;"
+                                    alt="Post image">
                             </div>
                         @endif
 
@@ -229,13 +255,33 @@
                             </form>
 
                             @foreach ($p->comments ?? [] as $c)
-                                <div class="justify-content-between d-flex align-items-start mt-2">
-                                    <div class="p-2 bg-light rounded small flex-grow-1">
-                                        <span class="fw-bold">{{ $c->user->name ?? 'User' }}</span>
-                                        <span class="text-muted ms-2" style="font-size: 11px;">
-                                            {{ optional($c->created_at)->diffForHumans() }}
-                                        </span>
-                                        <div class="mt-1">{{ $c->body }}</div>
+                                @php
+                                    $commentUserName = $c->user->name ?? 'User';
+                                    $commentAvatar = $c->user->avatar ?? null;
+                                @endphp
+
+                                <div class="d-flex justify-content-between align-items-start mt-2">
+                                    <div class="d-flex align-items-start gap-2 flex-grow-1">
+                                        @if (!empty($commentAvatar))
+                                            <img src="{{ asset('/upload/' . $commentAvatar) }}"
+                                                alt="{{ $commentUserName }}" class="rounded-circle flex-shrink-0"
+                                                style="width: 28px; height: 28px; object-fit: cover;">
+                                        @else
+                                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center flex-shrink-0 fw-semibold"
+                                                style="width: 28px; height: 28px; font-size: 12px;">
+                                                {{ strtoupper(mb_substr($commentUserName, 0, 1)) }}
+                                            </div>
+                                        @endif
+
+                                        <div class="p-2 bg-light rounded small flex-grow-1">
+                                            <div class="d-flex align-items-center">
+                                                <span class="fw-bold">{{ $commentUserName }}</span>
+                                                <span class="text-muted ms-2" style="font-size: 11px;">
+                                                    {{ optional($c->created_at)->diffForHumans() }}
+                                                </span>
+                                            </div>
+                                            <div class="mt-1">{{ $c->body }}</div>
+                                        </div>
                                     </div>
 
                                     @if (auth()->id() === $p->user_id || auth()->id() === $c->user_id)
